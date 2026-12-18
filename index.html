@@ -4,14 +4,14 @@
 <header><div><h1>LOOPINO</h1><small>by Yvvan Back</small></div><div style="display:flex;gap:6px"><span class="badge">TONALITÀ<br>F minor</span><span class="badge">BPM PROGETTO<br><span id="bpmHead">132</span></span></div></header>
 <div class="stage"><video id="wolf" src="wolf.mp4" muted loop playsinline poster=""></video></div>
 <div class="strip">LOOPINO · 8 CANALI · F minor · <span id="bpmStrip">132</span> BPM · 4/4</div>
-<div class="lanes" id="lanes"></div>
+<div style="position:relative"><div class="lanes" id="lanes"></div><div id="playhead" style="position:absolute;top:0;bottom:0;width:3px;background:#ff5a5a;left:0;display:none"></div></div>
 <div class="grid"><button id="load" class="on">1. Carica sample pack</button><button id="random" disabled>🎲 Randomizza tutto</button><button id="play" disabled>▶ Play DAW</button><button id="exportBtn" disabled>Export on DAW</button></div>
 <label>BPM progetto <span id="bpmVal">132</span><input id="bpm" type="range" min="90" max="160" value="132"></label>
 <div id="msg">Carica il sample pack: Loopino divide solo i loop veri per categoria, niente one-shot, e resta in silenzio finché non premi Randomizza tutto.</div>
 </div></div>
 <script>
 const cats=[['KICK','#c98a2d',133],['CLAP','#c45a7a',132],['HIHAT','#4a9a7a',130],['PERCUSSIONI','#5a9a4a',128],['TOP LOOP','#d47a2d',131],['SYNTH','#7a5ac4',145],['BASS','#4a6ac4',130],['VOCAL','#c45a9a',130]];
-let bpm=132,loaded=false,playing=false,chosen=false,locks=cats.map(()=>false),timer=null,beat=0;
+let bpm=132,loaded=false,playing=false,chosen=false,locks=cats.map(()=>false),timer=null,beat=0,audio=null,step=0;
 const lanes=document.getElementById('lanes');
 function wave(color,seed){let d='M0 13 ';for(let x=0;x<=400;x+=6){const a=2+Math.abs(Math.sin(x*.09+seed))*10+((x+seed*37)%100<6?8:0);d+='L'+x+' '+(13-a)+' L'+x+' '+(13+a)+' ';}return '<svg viewBox="0 0 400 26" preserveAspectRatio="none"><path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="1.6"/></svg>';}
 function render(){lanes.innerHTML=cats.map((c,i)=>'<div class="lane"><b>'+c[0]+'</b><button class="dice" data-i="'+i+'">🎲</button><button class="lock'+(locks[i]?' on':'')+'" data-i="'+i+'">🔒</button><div><div class="wave">'+(chosen?wave(c[1],i+beat):'')+'</div><div class="info">'+(chosen?c[0].toLowerCase()+' loop · '+c[2]+' BPM → '+bpm+' BPM · in loop':'in attesa')+'</div></div></div>').join('');
@@ -20,8 +20,12 @@ document.querySelectorAll('.dice').forEach(b=>b.onclick=()=>{if(!loaded)return;b
 function enable(id,on){const b=document.getElementById(id);b.disabled=!on;b.className=on?'on':'';}
 load.onclick=()=>{loaded=true;chosen=false;enable('random',1);render();msg.textContent='Sample pack caricato: solo loop veri divisi per categoria, one-shot esclusi. Silenzio: premi Randomizza tutto.';};
 random.onclick=()=>{chosen=true;wolf.currentTime=0;wolf.playbackRate=bpm/120;wolf.play().catch(()=>{});enable('play',1);enable('exportBtn',1);render();msg.textContent='Dadi in mano che ruotano: scelti kick loop, clap loop, hihat loop, percussioni, top loop, synth, bass e vocal. Tutti allo stesso BPM '+bpm+', suono invariato, in chiave.';};
-play.onclick=e=>{playing=!playing;e.target.textContent=playing?'■ Stop DAW':'▶ Play DAW';if(playing){wolf.playbackRate=bpm/120;wolf.play().catch(()=>{});timer=setInterval(()=>{beat=(beat+1)%4;render();},60000/bpm);}else{clearInterval(timer);wolf.pause();}msg.textContent=playing?'Play DAW: Loopino parte in sync dal punto 1 a '+bpm+' BPM.':'Stop DAW: Loopino si stoppa.';};
+function tone(f,dur,type,g0){const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.setValueAtTime(f,audio.currentTime);if(type==='sine')o.frequency.exponentialRampToValueAtTime(45,audio.currentTime+dur);g.gain.setValueAtTime(g0,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+dur);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+dur);}
+function noise(dur,hp,g0){const len=audio.sampleRate*dur,buf=audio.createBuffer(1,len,audio.sampleRate),ch=buf.getChannelData(0);for(let i=0;i<len;i++)ch[i]=(Math.random()*2-1)*(1-i/len);const s=audio.createBufferSource();s.buffer=buf;const f=audio.createBiquadFilter();f.type='highpass';f.frequency.value=hp;const g=audio.createGain();g.gain.value=g0;s.connect(f).connect(g).connect(audio.destination);s.start();}
+function tickLoop(){const s=step%16;playhead.style.display='block';playhead.style.left=(s/16*100)+'%';if(s%4===0)tone(140,.18,'sine',.9);if(s===4||s===12)noise(.12,1200,.35);if(s%2===0)noise(.04,7000,.16);if(s%4===2)tone(87,.22,'triangle',.35);if(s===0||s===10)tone(174,.3,'sawtooth',.06);step++;}
+function startLoop(){clearInterval(timer);timer=setInterval(tickLoop,60000/bpm/4);}
+play.onclick=e=>{playing=!playing;e.target.textContent=playing?'■ Stop DAW':'▶ Play DAW';if(playing){if(!audio)audio=new(window.AudioContext||window.webkitAudioContext)();audio.resume();step=0;wolf.loop=true;wolf.playbackRate=bpm/120;wolf.play().catch(()=>{});tickLoop();startLoop();}else{clearInterval(timer);wolf.pause();playhead.style.display='none';}msg.textContent=playing?'Play DAW: il loop gira in sync dal punto 1 a '+bpm+' BPM, battuta dopo battuta.':'Stop DAW: Loopino si stoppa.';};
 exportBtn.onclick=()=>msg.textContent='Export on DAW: trascina sul DAW e inserisce 8 stems separati in loop, lunghezza esatta in battute a '+bpm+' BPM, non one-shot.';
-bpmInput=document.getElementById('bpm');bpmInput.oninput=e=>{bpm=+e.target.value;bpmVal.textContent=bpm;bpmHead.textContent=bpm;bpmStrip.textContent=bpm;wolf.playbackRate=bpm/120;if(playing){clearInterval(timer);timer=setInterval(()=>{beat=(beat+1)%4;render();},60000/bpm);}render();};
+bpmInput=document.getElementById('bpm');bpmInput.oninput=e=>{bpm=+e.target.value;bpmVal.textContent=bpm;bpmHead.textContent=bpm;bpmStrip.textContent=bpm;wolf.playbackRate=bpm/120;if(playing)startLoop();render();};
 render();
 </script></body></html>
