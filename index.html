@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Loopino v33</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Loopino v34</title>
 <link href="https://fonts.googleapis.com/css2?family=Chewy&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;font-family:'Chewy',cursive}
@@ -56,8 +56,8 @@ input[type=range].vol{width:100%;accent-color:#ffd73c}
 <div class="bottom"><button class="arrow" id="backBtn" title="Previous action">&#8630;</button>
 <button class="arrow" id="fwdBtn" title="Next action">&#8631;</button>
 <button id="loadBtn">LOAD PACK</button><button id="genBtn">GENERATE</button>
-<button id="dragBtn">DRAG ALL</button><button id="sideBtn">SIDECHAIN OFF</button></div>
-<div class="ver">Loopino simulation v33 · plugin v0.2.0</div></div>
+<button id="dragBtn">DRAG ALL</button><button id="sideBtn" title="Kick ducks Bass, Vocal and Music (preview only)">SIDECHAIN OFF</button></div>
+<div class="ver">Loopino simulation v34 · plugin v0.2.1 · sidechain Bass/Vocal/Music</div></div>
 <script>
 const stems=['KICK','BASS','HATS','CLAP','TOP LOOP','PERC 1','PERC 2','VOCAL','MUSIC'];
 const roots=['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
@@ -135,6 +135,11 @@ if(playing){const beat=Math.abs(Math.sin((now-playStart)/1000*bpm/60*Math.PI));
 const w=document.getElementById('wolfImg');
 if(!spinning&&!loading)w.style.transform=`translate(-50%,${-50-beat*3}%) rotate(${Math.sin((now-playStart)/1000*bpm/60*2*Math.PI)*2.5}deg) scale(${1+beat*.035})`;
 drawWaves();}
+const duckOn=side.classList.contains('on')&&playing;
+document.querySelectorAll('.lane').forEach((el,i)=>{
+ if([1,7,8].includes(i)&&duckOn){const bf=((now-playStart)/1000*bpm/60)%1;
+  el.style.opacity=(1-0.45*Math.exp(-bf*9)).toFixed(3);}
+ else el.style.opacity=1;});
 requestAnimationFrame(animate);}
 drawWaves();updArrows();animate();
 </script></body></html>
