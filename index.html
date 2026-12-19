@@ -23,5 +23,5 @@ play.onclick=e=>{playing=!playing;e.target.textContent=playing?'STOP':'PLAY';if(
 drag.onclick=()=>msg.textContent='Drag All: original pack stems straight to DAW tracks, no save window, no new file links, full definition.';
 undo.onclick=()=>{redo.disabled=false;msg.textContent='Undo: previous groove restored.';};
 redo.onclick=()=>msg.textContent='Redo: groove restored.';
-bpm.oninput=e=>{bpm=+e.target.value;bpmVal.textContent=bpm;bpmPill.textContent=bpm+' BPM';};
+bpm.oninput=e=>{bpm=+e.target.value;bpmVal.textContent=bpm;bpmPill.textContent=bpm+' BPM';if(playing){clearInterval(timer);timer=setInterval(()=>{const s=step++%16;if(s%4===0)tone(130,.16,'sine',.8);if(s===4||s===12)tone(900,.06,'square',.12);if(s%4===2)tone(65,.2,'triangle',.3);},60000/bpm/4);}};
 </script></body></html>
