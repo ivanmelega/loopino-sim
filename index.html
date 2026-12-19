@@ -12,7 +12,7 @@
 <script>
 const lanes=['KICK','BASS','HATS','CLAP','TOP LOOP','PERC 1','PERC 2','VOCAL','MUSIC'];let bpm=132,loaded=false,playing=false,step=0,audio=null,timer=null,wf=0,spin=null;
 const lanesEl=document.getElementById('lanes');
-function render(chosen){lanesEl.innerHTML=lanes.map((n,i)=>'<div class="lane"><b>'+n+'</b><button class="small">M</button><button class="small">S</button><div class="wave">'+(chosen?'<i></i>':'')+'</div><button class="small">🎲</button></div>').join('');}
+function render(chosen){lanesEl.innerHTML=lanes.map((n,i)=>'<div class="lane"><b>'+n+'</b><button class="small">M</button><button class="small">S</button><div class="wave">'+(chosen?'<i></i>':'')+'</div><button class="small">HOLD</button></div>').join('');}
 render(false);
 function spinDice(ms){}
 let last=0;function anim(t){if(!last)last=t;if(t-last>60000/bpm/2){last=t;if(!playing||true){wf=(wf+1)%6;wolf.src='wolf'+wf+'.jpg';}}requestAnimationFrame(anim);}requestAnimationFrame(anim);for(let i=0;i<6;i++){const im=new Image();im.src='wolf'+i+'.jpg';}
