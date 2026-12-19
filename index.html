@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Loopino v32</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Loopino v33</title>
 <link href="https://fonts.googleapis.com/css2?family=Chewy&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;font-family:'Chewy',cursive}
@@ -57,13 +57,13 @@ input[type=range].vol{width:100%;accent-color:#ffd73c}
 <button class="arrow" id="fwdBtn" title="Next action">&#8631;</button>
 <button id="loadBtn">LOAD PACK</button><button id="genBtn">GENERATE</button>
 <button id="dragBtn">DRAG ALL</button><button id="sideBtn">SIDECHAIN OFF</button></div>
-<div class="ver">Loopino simulation v32</div></div>
+<div class="ver">Loopino simulation v33 · plugin v0.2.0</div></div>
 <script>
 const stems=['KICK','BASS','HATS','CLAP','TOP LOOP','PERC 1','PERC 2','VOCAL','MUSIC'];
 const roots=['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
 let bpm=130,playing=false,loading=false,spinning=false,loaded=false,playStart=0,spinStart=0;
 let seeds=stems.map((_,i)=>i*7+3),history=[],future=[];
-const laneInfo=[['kick_loop_128bpm_C.wav','128 BPM','C'],['bass_loop_126bpm_Cmin.wav','126 BPM','C minor'],['open_hat_offbeat_132bpm.wav','132 BPM','—'],['clap_loop_128bpm.wav','128 BPM','—'],['top_loop_122bpm.wav','122 BPM','—'],['shaker_loop_128bpm.wav','128 BPM','—'],['conga_loop_132bpm.wav','132 BPM','—'],['vocal_loop_130bpm_Ebmaj.wav','130 BPM','Eb major'],['music_loop_126bpm_Gm.wav','126 BPM','G minor']];
+const laneInfo=[['kick_loop_128bpm_C.wav','128 BPM','C'],['TAIHD_Bass_Loop_02_E_129BPM.wav','129 BPM','E root'],['open_hat_offbeat_132bpm.wav','132 BPM','—'],['TAIHD_Kit_Girls_Clap_Loop_134BPM.wav','134 BPM','—'],['top_loop_122bpm.wav','122 BPM','—'],['shaker_loop_128bpm.wav','128 BPM','—'],['conga_loop_132bpm.wav','132 BPM','—'],['TAIHD_Vocal_Paradise_A_129BPM_Wet.wav','129 BPM','A root'],['music_loop_126bpm_Gm.wav','126 BPM','G minor']];
 let bags=stems.map(()=>[]);function bagPick(i){if(!bags[i].length){bags[i]=[...Array(40).keys()];for(let k=39;k>0;k--){const j=Math.floor(Math.random()*(k+1));[bags[i][k],bags[i][j]]=[bags[i][j],bags[i][k]];}}return bags[i].pop();}
 function updInfo(){document.querySelectorAll('.info').forEach((el,i)=>{el.textContent=loaded?laneInfo[i].join(' · ')+' · 40/40':'';});}
 const lanesEl=document.getElementById('lanes');
@@ -100,18 +100,18 @@ function updArrows(){document.getElementById('backBtn').disabled=!history.length
 document.getElementById('fwdBtn').disabled=!future.length;}
 document.getElementById('backBtn').onclick=()=>{if(!history.length)return;future.push(seeds.slice());seeds=history.pop();drawWaves();updArrows();};
 document.getElementById('fwdBtn').onclick=()=>{if(!future.length)return;history.push(seeds.slice());seeds=future.pop();drawWaves();updArrows();};
-document.getElementById('loadBtn').onclick=()=>{if(loading)return;loading=true;loaded=false;spinStart=performance.now();setDiceMode(true);
+document.getElementById('loadBtn').onclick=()=>{if(loading)return;playing=false;loading=true;loaded=false;spinStart=performance.now();setDiceMode(true);
 const txt=document.getElementById('loadTxt'),bar=document.getElementById('loadBar'),fill=document.getElementById('loadFill'),pct=document.getElementById('pct');
 txt.textContent='LOADING SAMPLES';txt.style.display='block';bar.style.display='block';const t0=performance.now();
 (function step(){const p=Math.min(1,(performance.now()-t0)/2600);
 fill.style.width=(p*100)+'%';pct.textContent=Math.round(p*100)+'%';drawWaves(p);
 if(p<1)requestAnimationFrame(step);else{loading=false;loaded=true;txt.style.display='none';bar.style.display='none';pct.textContent='';setDiceMode(false);rootSel.value=5;document.getElementById('scaleSel').value='minor';drawWaves();updInfo();}})();};
-function loadingGen(label,ms){if(loading)return;loading=true;spinStart=performance.now();setDiceMode(true);
+let wasPlaying=false;function loadingGen(label,ms){if(loading)return;wasPlaying=playing;playing=false;loading=true;spinStart=performance.now();setDiceMode(true);
 const txt=document.getElementById('loadTxt'),bar=document.getElementById('loadBar'),fill=document.getElementById('loadFill'),pct=document.getElementById('pct');
-txt.textContent=label;txt.textContent='LOADING SAMPLES';txt.style.display='block';bar.style.display='block';const t0=performance.now();
+txt.textContent=label;txt.style.display='block';bar.style.display='block';const t0=performance.now();
 (function step(){const p=Math.min(1,(performance.now()-t0)/ms);
 fill.style.width=(p*100)+'%';pct.textContent=Math.round(p*100)+'%';drawWaves(p);
-if(p<1)requestAnimationFrame(step);else{loading=false;loaded=true;txt.style.display='none';bar.style.display='none';pct.textContent='';setDiceMode(false);drawWaves();updInfo();}})();}
+if(p<1)requestAnimationFrame(step);else{loading=false;loaded=true;txt.style.display='none';bar.style.display='none';pct.textContent='';setDiceMode(false);if(wasPlaying){playing=true;playStart=performance.now();}drawWaves();updInfo();}})();}
 document.getElementById('genBtn').onclick=()=>{pushHist();
 seeds=seeds.map((s,i)=>document.querySelectorAll('.hold')[i].classList.contains('on')?s:bagPick(i)*37+11);
 loadingGen('GENERATING',1400);};
