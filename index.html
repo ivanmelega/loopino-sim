@@ -1,12 +1,12 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Loopino v31</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Loopino v32</title>
 <link href="https://fonts.googleapis.com/css2?family=Chewy&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;font-family:'Chewy',cursive}
 body{margin:0;background:linear-gradient(180deg,rgb(64,132,228),rgb(106,190,190));color:#232337;min-height:100vh}
 .wrap{max-width:1180px;margin:0 auto;padding:14px}
 header{display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:10px}
-.logo{font-size:56px;color:#915feb;line-height:.9;text-shadow:2px 2px 0 #232337}
+.logo{font-size:74px;color:#915feb;line-height:.9;text-shadow:3px 0 0 #fff,-3px 0 0 #fff,0 3px 0 #fff,0 -3px 0 #fff,3px 3px 0 #fff,-3px -3px 0 #fff,3px -3px 0 #fff,-3px 3px 0 #fff}
 .by{color:#fff;font-size:24px}
 button{font-family:'Chewy',cursive;border:2.5px solid #232337;border-radius:16px;background:#fff;color:#232337;cursor:pointer;padding:8px 14px;font-size:19px}
 .play{margin-top:14px;width:215px}
@@ -26,8 +26,8 @@ button{font-family:'Chewy',cursive;border:2.5px solid #232337;border-radius:16px
 .bpmRow input{width:220px;accent-color:#ffd73c}
 .lane{display:grid;grid-template-columns:118px 36px 1fr 34px 34px 56px 170px;align-items:center;gap:7px;background:#fffbf8;border:1.6px solid #bec8dc;border-radius:12px;padding:4px 10px 4px 16px;margin:6px 0;position:relative}
 .lane:before{content:'';position:absolute;left:0;top:0;bottom:0;width:12px;border-radius:12px;background:#915feb}
-.lane:nth-child(even):before{background:#23afaa}.lane:nth-child(even){background:#f6fcff}
-.name{font-size:21px}.diceBtn{width:34px;height:32px;padding:0;border-radius:8px;background:#fffaeb;font-size:19px}
+.lane:nth-child(even):before{background:#915feb}.lane:nth-child(even){background:#f6fcff}
+.name{font-size:21px}.info{font-size:13px;color:#555;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:118px}.diceBtn{width:34px;height:32px;padding:0;border-radius:8px;background:#fffaeb;font-size:19px}
 canvas.wave{width:100%;height:30px;display:block}
 .ms,.hold{padding:3px 0;font-size:17px;border-radius:10px;background:#f2f4fa}
 .ms.onM{background:#ffb3b3}.ms.onS,.hold.on{background:#ffd73c}
@@ -57,17 +57,20 @@ input[type=range].vol{width:100%;accent-color:#ffd73c}
 <button class="arrow" id="fwdBtn" title="Next action">&#8631;</button>
 <button id="loadBtn">LOAD PACK</button><button id="genBtn">GENERATE</button>
 <button id="dragBtn">DRAG ALL</button><button id="sideBtn">SIDECHAIN OFF</button></div>
-<div class="ver">Loopino simulation v31</div></div>
+<div class="ver">Loopino simulation v32</div></div>
 <script>
 const stems=['KICK','BASS','HATS','CLAP','TOP LOOP','PERC 1','PERC 2','VOCAL','MUSIC'];
 const roots=['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
 let bpm=130,playing=false,loading=false,spinning=false,loaded=false,playStart=0,spinStart=0;
 let seeds=stems.map((_,i)=>i*7+3),history=[],future=[];
+const laneInfo=[['kick_loop_128bpm_C.wav','128 BPM','C'],['bass_loop_126bpm_Cmin.wav','126 BPM','C minor'],['open_hat_offbeat_132bpm.wav','132 BPM','—'],['clap_loop_128bpm.wav','128 BPM','—'],['top_loop_122bpm.wav','122 BPM','—'],['shaker_loop_128bpm.wav','128 BPM','—'],['conga_loop_132bpm.wav','132 BPM','—'],['vocal_loop_130bpm_Ebmaj.wav','130 BPM','Eb major'],['music_loop_126bpm_Gm.wav','126 BPM','G minor']];
+let bags=stems.map(()=>[]);function bagPick(i){if(!bags[i].length){bags[i]=[...Array(40).keys()];for(let k=39;k>0;k--){const j=Math.floor(Math.random()*(k+1));[bags[i][k],bags[i][j]]=[bags[i][j],bags[i][k]];}}return bags[i].pop();}
+function updInfo(){document.querySelectorAll('.info').forEach((el,i)=>{el.textContent=loaded?laneInfo[i].join(' · ')+' · 40/40':'';});}
 const lanesEl=document.getElementById('lanes');
 stems.forEach((name,i)=>{const d=document.createElement('div');d.className='lane';
-d.innerHTML=`<div class="name">${name}</div><button class="diceBtn" title="Random this stem">&#9858;</button><canvas class="wave" width="520" height="30"></canvas><button class="ms m">M</button><button class="ms s">S</button><button class="hold">Hold</button><input class="vol" type="range" min="0" max="120" value="85">`;
+d.innerHTML=`<div><div class="name">${name}</div><div class="info"></div></div><button class="diceBtn" title="Random this stem">&#9858;</button><canvas class="wave" width="520" height="30"></canvas><button class="ms m">M</button><button class="ms s">S</button><button class="hold">Hold</button><input class="vol" type="range" min="0" max="120" value="85">`;
 lanesEl.appendChild(d);
-d.querySelector('.diceBtn').onclick=()=>{pushHist();seeds[i]=Math.random()*1000;spinDice(900);drawWaves();};
+d.querySelector('.diceBtn').onclick=()=>{pushHist();seeds[i]=bagPick(i)*37+11;loadingGen('GENERATING',900);};
 d.querySelector('.m').onclick=e=>e.target.classList.toggle('onM');
 d.querySelector('.s').onclick=e=>e.target.classList.toggle('onS');
 d.querySelector('.hold').onclick=e=>e.target.classList.toggle('on');
@@ -99,13 +102,19 @@ document.getElementById('backBtn').onclick=()=>{if(!history.length)return;future
 document.getElementById('fwdBtn').onclick=()=>{if(!future.length)return;history.push(seeds.slice());seeds=future.pop();drawWaves();updArrows();};
 document.getElementById('loadBtn').onclick=()=>{if(loading)return;loading=true;loaded=false;spinStart=performance.now();setDiceMode(true);
 const txt=document.getElementById('loadTxt'),bar=document.getElementById('loadBar'),fill=document.getElementById('loadFill'),pct=document.getElementById('pct');
-txt.style.display='block';bar.style.display='block';const t0=performance.now();
+txt.textContent='LOADING SAMPLES';txt.style.display='block';bar.style.display='block';const t0=performance.now();
 (function step(){const p=Math.min(1,(performance.now()-t0)/2600);
 fill.style.width=(p*100)+'%';pct.textContent=Math.round(p*100)+'%';drawWaves(p);
-if(p<1)requestAnimationFrame(step);else{loading=false;loaded=true;txt.style.display='none';bar.style.display='none';pct.textContent='';setDiceMode(false);drawWaves();}})();};
+if(p<1)requestAnimationFrame(step);else{loading=false;loaded=true;txt.style.display='none';bar.style.display='none';pct.textContent='';setDiceMode(false);rootSel.value=5;document.getElementById('scaleSel').value='minor';drawWaves();updInfo();}})();};
+function loadingGen(label,ms){if(loading)return;loading=true;spinStart=performance.now();setDiceMode(true);
+const txt=document.getElementById('loadTxt'),bar=document.getElementById('loadBar'),fill=document.getElementById('loadFill'),pct=document.getElementById('pct');
+txt.textContent=label;txt.textContent='LOADING SAMPLES';txt.style.display='block';bar.style.display='block';const t0=performance.now();
+(function step(){const p=Math.min(1,(performance.now()-t0)/ms);
+fill.style.width=(p*100)+'%';pct.textContent=Math.round(p*100)+'%';drawWaves(p);
+if(p<1)requestAnimationFrame(step);else{loading=false;loaded=true;txt.style.display='none';bar.style.display='none';pct.textContent='';setDiceMode(false);drawWaves();updInfo();}})();}
 document.getElementById('genBtn').onclick=()=>{pushHist();
-seeds=seeds.map((s,i)=>document.querySelectorAll('.hold')[i].classList.contains('on')?s:Math.random()*1000);
-spinDice(1100);setTimeout(drawWaves,350);pulseWolf();};
+seeds=seeds.map((s,i)=>document.querySelectorAll('.hold')[i].classList.contains('on')?s:bagPick(i)*37+11);
+loadingGen('GENERATING',1400);};
 document.getElementById('playBtn').onclick=()=>{playing=!playing;playStart=performance.now();
 if(playing&&!loading){spinning=false;setDiceMode(false);}drawWaves();};
 document.getElementById('dragBtn').onclick=()=>pulseWolf();
