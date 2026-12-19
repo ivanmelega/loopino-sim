@@ -14,8 +14,8 @@ const lanes=['KICK','BASS','HATS','CLAP','TOP LOOP','PERC 1','PERC 2','VOCAL','M
 const lanesEl=document.getElementById('lanes');
 function render(chosen){lanesEl.innerHTML=lanes.map((n,i)=>'<div class="lane"><b>'+n+'</b><button class="small">M</button><button class="small">S</button><div class="wave">'+(chosen?'<i></i>':'')+'</div><button class="small">🎲</button></div>').join('');}
 render(false);
-function spinDice(ms){clearInterval(spin);spin=setInterval(()=>{wf=(wf+1)%6;wolf.src='wolf'+wf+'.jpg';},90);setTimeout(()=>clearInterval(spin),ms);}
-setInterval(()=>{if(!playing){wf=(wf+1)%6;wolf.src='wolf'+wf+'.jpg';}},30000/bpm);
+function spinDice(ms){clearInterval(spin);spin=setInterval(()=>{wf=(wf+1)%6;wolf.src='wolf'+wf+'.jpg';},70);setTimeout(()=>clearInterval(spin),ms);}
+let last=0;function anim(t){if(!last)last=t;if(t-last>60000/bpm/2){last=t;if(!playing||true){wf=(wf+1)%6;wolf.src='wolf'+wf+'.jpg';}}requestAnimationFrame(anim);}requestAnimationFrame(anim);for(let i=0;i<6;i++){const im=new Image();im.src='wolf'+i+'.jpg';}
 load.onclick=()=>{spinDice(1400);msg.textContent='Loading pack... dice spinning, app stays fluid.';setTimeout(()=>{loaded=true;gen.disabled=false;gen.className='btn on';msg.textContent='Pack loaded: 9 lanes, Kick incl. Full Drum Loops, Music incl. synth/pluck/resampled. Press GENERATE.';},1400);};
 gen.onclick=()=>{spinDice(1200);msg.textContent='Generating... dice spinning while loops lock to '+bpm+' BPM and key C minor chord groove.';setTimeout(()=>{render(true);play.disabled=false;drag.disabled=false;undo.disabled=false;play.className='btn on';msg.textContent='Groove ready: Bass, Music and Vocal on chord notes, Kick tuned with Bass, Bass sidechain in preview, Clap on 2 and 4, Top Loop in phase.';},1200);};
 function tone(f,d,t,g){const o=audio.createOscillator(),v=audio.createGain();o.type=t;o.frequency.value=f;v.gain.setValueAtTime(g,audio.currentTime);v.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.connect(v).connect(audio.destination);o.start();o.stop(audio.currentTime+d);}
